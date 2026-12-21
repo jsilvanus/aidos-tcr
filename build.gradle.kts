@@ -7,7 +7,24 @@ plugins {
 }
 
 group = "dev.aidos.tcr"
-version = "0.1.0"
+// Base version comes from gradle.properties (tcrVersion). CI publishes with -PtcrVersion=<0.1.0-build.N+sha>
+// so every merge to main gets its own immutable GitHub Packages version (see .github/workflows/publish.yml).
+version = (findProperty("tcrVersion") as String?) ?: "0.1.0"
+
+publishing {
+    repositories {
+        // GitHub Packages Maven registry for this repo. Consumers (Dictator) read it with a token that has
+        // read:packages; CI uses the workflow's GITHUB_TOKEN.
+        maven {
+            name = "GitHubPackages"
+            url = uri("https://maven.pkg.github.com/jsilvanus/aidos-tcr")
+            credentials {
+                username = System.getenv("GITHUB_ACTOR") ?: "token"
+                password = System.getenv("GITHUB_TOKEN") ?: ""
+            }
+        }
+    }
+}
 
 kotlin {
     jvmToolchain(21)

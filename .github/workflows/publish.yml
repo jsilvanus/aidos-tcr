@@ -1,0 +1,38 @@
+name: Publish aidos-tcr
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      # Publish only code that passes the same JVM tests as ci.yml.
+      - name: Test
+        run: ./gradlew jvmTest --no-daemon --stacktrace
+      # Same build-number+commit scheme as sdk-publish.yml and the binder: every merge to main is a new,
+      # immutable version. Consumers pin one exact version in Dictator's gradle.properties.
+      - name: Publish to GitHub Packages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_ACTOR: ${{ github.actor }}
+        run: |
+          VERSION="0.1.0-build.${{ github.run_number }}+$(echo "${{ github.sha }}" | cut -c1-8)"
+          echo "Publishing aidos-tcr version: $VERSION"
+          ./gradlew publishAllPublicationsToGitHubPackagesRepository -PtcrVersion="$VERSION" --no-daemon --stacktrace
+          echo "Published dev.aidos.tcr:aidos-tcr:$VERSION" >> "$GITHUB_STEP_SUMMARY"
