@@ -7,9 +7,11 @@ plugins {
 }
 
 group = "dev.aidos.tcr"
-// Base version comes from gradle.properties (tcrVersion). CI publishes with -PtcrVersion=<0.1.0-build.N+sha>
-// so every merge to main gets its own immutable GitHub Packages version (see .github/workflows/publish.yml).
-version = (findProperty("tcrVersion") as String?) ?: "0.1.0"
+// The library version is the literal below: ManifestIo reads it from this line (ManifestSyncTest).
+version = "0.1.0"
+// CI publishes with -PtcrPublishVersion=0.1.0-build.<run>+<sha>, so every merge to main gets its own
+// immutable GitHub Packages version (see .github/workflows/publish.yml). Local builds keep 0.1.0.
+(findProperty("tcrPublishVersion") as String?)?.let { version = it }
 
 publishing {
     repositories {

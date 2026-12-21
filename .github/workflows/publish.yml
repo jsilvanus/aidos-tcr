@@ -34,5 +34,5 @@ jobs:
         run: |
           VERSION="0.1.0-build.${{ github.run_number }}+$(echo "${{ github.sha }}" | cut -c1-8)"
           echo "Publishing aidos-tcr version: $VERSION"
-          ./gradlew publishAllPublicationsToGitHubPackagesRepository -PtcrVersion="$VERSION" --no-daemon --stacktrace
+          ./gradlew publishAllPublicationsToGitHubPackagesRepository -PtcrPublishVersion="$VERSION" --no-daemon --stacktrace
           echo "Published dev.aidos.tcr:aidos-tcr:$VERSION" >> "$GITHUB_STEP_SUMMARY"
