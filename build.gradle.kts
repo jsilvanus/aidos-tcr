@@ -7,7 +7,26 @@ plugins {
 }
 
 group = "dev.aidos.tcr"
+// The library version is the literal below: ManifestIo reads it from this line (ManifestSyncTest).
 version = "0.1.0"
+// CI publishes with -PtcrPublishVersion=0.1.0-build.<run>+<sha>, so every merge to main gets its own
+// immutable GitHub Packages version (see .github/workflows/publish.yml). Local builds keep 0.1.0.
+(findProperty("tcrPublishVersion") as String?)?.let { version = it }
+
+publishing {
+    repositories {
+        // GitHub Packages Maven registry for this repo. Consumers (Dictator) read it with a token that has
+        // read:packages; CI uses the workflow's GITHUB_TOKEN.
+        maven {
+            name = "GitHubPackages"
+            url = uri("https://maven.pkg.github.com/jsilvanus/aidos-tcr")
+            credentials {
+                username = System.getenv("GITHUB_ACTOR") ?: "token"
+                password = System.getenv("GITHUB_TOKEN") ?: ""
+            }
+        }
+    }
+}
 
 kotlin {
     jvmToolchain(21)
